@@ -21,23 +21,6 @@
     },
     {
       "parameters": {
-        "resource": "daily",
-        "operation": "getDailyDigest",
-        "dailyDate": ""
-      },
-      "id": "offmedian-daily-1",
-      "name": "OffMedian Daily Digest",
-      "type": "n8n-nodes-offmedian.offmedian",
-      "typeVersion": 1,
-      "position": [480, 220],
-      "credentials": {
-        "offmedianApi": {
-          "name": "OffMedian API"
-        }
-      }
-    },
-    {
-      "parameters": {
         "resource": "hotPosts",
         "operation": "getHotPosts",
         "hotPostsWindow": "24h",
@@ -51,7 +34,24 @@
       "name": "OffMedian Top Outlier Posts (24h)",
       "type": "n8n-nodes-offmedian.offmedian",
       "typeVersion": 1,
-      "position": [480, 400],
+      "position": [480, 300],
+      "credentials": {
+        "offmedianApi": {
+          "name": "OffMedian API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "daily",
+        "operation": "getDailyDigest",
+        "dailyDate": ""
+      },
+      "id": "offmedian-daily-1",
+      "name": "OffMedian Daily Digest",
+      "type": "n8n-nodes-offmedian.offmedian",
+      "typeVersion": 1,
+      "position": [740, 300],
       "credentials": {
         "offmedianApi": {
           "name": "OffMedian API"
@@ -75,18 +75,13 @@
       "name": "Format Bilingual Digest",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [760, 300]
+      "position": [1000, 300]
     }
   ],
   "connections": {
     "Daily 9AM Trigger": {
       "main": [
         [
-          {
-            "node": "OffMedian Daily Digest",
-            "type": "main",
-            "index": 0
-          },
           {
             "node": "OffMedian Top Outlier Posts (24h)",
             "type": "main",
@@ -95,18 +90,18 @@
         ]
       ]
     },
-    "OffMedian Daily Digest": {
+    "OffMedian Top Outlier Posts (24h)": {
       "main": [
         [
           {
-            "node": "Format Bilingual Digest",
+            "node": "OffMedian Daily Digest",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "OffMedian Top Outlier Posts (24h)": {
+    "OffMedian Daily Digest": {
       "main": [
         [
           {

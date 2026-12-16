@@ -71,7 +71,7 @@
             {
               "id": "lag-alert-markdown",
               "name": "signalLagReport",
-              "value": "={{ ($json.data?.signalLag ?? []).slice(0, 10).map((item, i) => `${i + 1}. ${item.title?.en ?? item.topic ?? item.slug} / ${item.title?.zh ?? ''} — EN: ${item.enCount ?? item.enPosts ?? '?'}, ZH: ${item.zhCount ?? item.zhPosts ?? '?'}`).join('\\n') }}",
+              "value": "={{ ($json.data?.signalLag ?? []).slice(0, 10).map((item, i) => `${i + 1}. ${item.title?.en ?? item.id} / ${item.title?.zh ?? ''} — EN: ${item.enPostCount ?? 0} posts, ZH: ${item.zhPostCount ?? 0} posts (lag: ${item.lagHours ?? 'n/a'}h, status: ${item.status ?? 'n/a'})`).join('\\n') }}",
               "type": "string"
             }
           ]
