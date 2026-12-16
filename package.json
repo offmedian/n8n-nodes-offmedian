@@ -1,0 +1,53 @@
+{
+  "name": "n8n-nodes-offmedian",
+  "version": "0.1.0",
+  "description": "n8n community node for the OffMedian bilingual X outlier radar, rising topics, creator profiles, daily digest, perks, opportunities, and AI works API",
+  "keywords": [
+    "n8n-community-node-package",
+    "offmedian",
+    "x-analytics",
+    "twitter-analytics",
+    "creator-analytics",
+    "social-intelligence",
+    "ai-trends"
+  ],
+  "license": "MIT",
+  "homepage": "https://offmedian.com/agent",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/offmedian/n8n-nodes-offmedian.git"
+  },
+  "bugs": {
+    "url": "https://github.com/offmedian/n8n-nodes-offmedian/issues"
+  },
+  "author": {
+    "name": "OffMedian",
+    "url": "https://offmedian.com"
+  },
+  "main": "dist/nodes/OffMedian/OffMedian.node.js",
+  "scripts": {
+    "build": "tsc && node -e \"const fs=require('fs'),p=require('path');fs.mkdirSync(p.join('dist','nodes','OffMedian'),{recursive:true});fs.copyFileSync(p.join('nodes','OffMedian','offmedian.svg'),p.join('dist','nodes','OffMedian','offmedian.svg'));\"",
+    "dev": "tsc --watch",
+    "prepublishOnly": "npm run build"
+  },
+  "files": [
+    "dist",
+    "workflows"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/OffMedianApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/OffMedian/OffMedian.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "n8n-workflow": "^3.6.1",
+    "typescript": "^5.7.2"
+  }
+}

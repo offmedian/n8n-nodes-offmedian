@@ -1,0 +1,126 @@
+{
+  "name": "OffMedian — EN-to-ZH Signal Lag Radar",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "schedule-lag-1",
+      "name": "Every 6 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "resource": "topics",
+        "operation": "getTopics",
+        "topicsWindow": "7d",
+        "topicsDomain": "ai"
+      },
+      "id": "offmedian-topics-1",
+      "name": "OffMedian Rising Topics & Signal Lag",
+      "type": "n8n-nodes-offmedian.offmedian",
+      "typeVersion": 1,
+      "position": [480, 300],
+      "credentials": {
+        "offmedianApi": {
+          "name": "OffMedian API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-signal-lag",
+              "leftValue": "={{ Array.isArray($json.data?.signalLag) ? $json.data.signalLag.length : 0 }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-signal-lag-1",
+      "name": "Has Signal Lag Items",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "lag-alert-markdown",
+              "name": "signalLagReport",
+              "value": "={{ ($json.data?.signalLag ?? []).slice(0, 10).map((item, i) => `${i + 1}. ${item.title?.en ?? item.topic ?? item.slug} / ${item.title?.zh ?? ''} — EN: ${item.enCount ?? item.enPosts ?? '?'}, ZH: ${item.zhCount ?? item.zhPosts ?? '?'}`).join('\\n') }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "format-lag-1",
+      "name": "Format Signal Lag Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1000, 260]
+    }
+  ],
+  "connections": {
+    "Every 6 Hours": {
+      "main": [
+        [
+          {
+            "node": "OffMedian Rising Topics & Signal Lag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OffMedian Rising Topics & Signal Lag": {
+      "main": [
+        [
+          {
+            "node": "Has Signal Lag Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Signal Lag Items": {
+      "main": [
+        [
+          {
+            "node": "Format Signal Lag Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

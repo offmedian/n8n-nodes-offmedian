@@ -1,0 +1,125 @@
+{
+  "name": "OffMedian — Daily X Outlier Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "schedule-daily-1",
+      "name": "Daily 9AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "resource": "daily",
+        "operation": "getDailyDigest",
+        "dailyDate": ""
+      },
+      "id": "offmedian-daily-1",
+      "name": "OffMedian Daily Digest",
+      "type": "n8n-nodes-offmedian.offmedian",
+      "typeVersion": 1,
+      "position": [480, 220],
+      "credentials": {
+        "offmedianApi": {
+          "name": "OffMedian API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "hotPosts",
+        "operation": "getHotPosts",
+        "hotPostsWindow": "24h",
+        "hotPostsDomain": "all",
+        "hotPostsSort": "outlier",
+        "hotPostsOptions": {
+          "limit": 10
+        }
+      },
+      "id": "offmedian-hot-1",
+      "name": "OffMedian Top Outlier Posts (24h)",
+      "type": "n8n-nodes-offmedian.offmedian",
+      "typeVersion": 1,
+      "position": [480, 400],
+      "credentials": {
+        "offmedianApi": {
+          "name": "OffMedian API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "digest-markdown",
+              "name": "digestMarkdown",
+              "value": "={{ (() => { const d = $('OffMedian Daily Digest').first().json.data ?? {}; const issue = d.issue ?? {}; const posts = $('OffMedian Top Outlier Posts (24h)').first().json.data?.items ?? []; const topLines = posts.slice(0, 5).map((p, idx) => `${idx + 1}. @${p.authorHandle} (${p.outlierMultiplier ?? 'n/a'}x): ${p.summary?.en || p.text?.slice(0, 120)} — ${p.url}`).join('\\n'); return `# OffMedian Daily #${issue.issueNumber ?? ''} (${issue.date ?? ''})\\n${issue.headline?.en ?? ''}\\n${issue.headline?.zh ?? ''}\\n\\nTop 24h Outliers:\\n${topLines}`; })() }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "format-digest-1",
+      "name": "Format Bilingual Digest",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Daily 9AM Trigger": {
+      "main": [
+        [
+          {
+            "node": "OffMedian Daily Digest",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "OffMedian Top Outlier Posts (24h)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OffMedian Daily Digest": {
+      "main": [
+        [
+          {
+            "node": "Format Bilingual Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OffMedian Top Outlier Posts (24h)": {
+      "main": [
+        [
+          {
+            "node": "Format Bilingual Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
